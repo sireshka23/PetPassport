@@ -588,8 +588,7 @@ function downloadICS(title, nextDate, petName, timeStr = '10:00', daily = false)
   ].filter(Boolean).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-  a.download = petName + '_' + title + '.ics';
-  a.click();
+  a.download = petName + '_' + title + '.ics'; a.click(); setTimeout(() => alert('📅 Файл будильника скачан!\n\nЧтобы телефон напомнил в нужное время:\n1. Нажмите на скачанный файл в загрузках браузера.\n2. Нажмите «Добавить» (или «Сохранить») в Календаре телефона.'), 300);
 }
 
 function shareForVet() {
@@ -806,6 +805,7 @@ if (acc) cloudPull(true);
 </script>
 </body>
 </html>
+
 
 
 
