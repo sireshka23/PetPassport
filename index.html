@@ -377,7 +377,7 @@ function getActivePet() {
   if (!db.pets.length) return null;
   let p = db.pets.find(x => x.id === db.activePetId);
   if (!p) { p = db.pets; db.activePetId = p.id; }
-  p.pills = p.pills || [];
+  p.pills = p.pills || []; p.care = p.care || []; p.foods = p.foods || []; p.vets = p.vets || []; p.weights = p.weights || [];
   return p;
 }
 
@@ -806,6 +806,7 @@ if (acc) cloudPull(true);
 </script>
 </body>
 </html>
+
 
 
 
