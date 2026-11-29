@@ -1,0 +1,654 @@
+﻿
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#10b981">
+<title>PetPassport — Ветпаспорт и дневник питомца</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card2: #273549; --text: #f8fafc;
+    --muted: #94a3b8; --accent: #10b981; --danger: #ef4444; --warn: #f59e0b; --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+  header { background: var(--card); padding: 12px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  header h1 { font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .btn:active { transform: scale(0.97); }
+  .btn-sec { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+  .pet-bar { display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; background: rgba(15,23,42,0.95); border-bottom: 1px solid var(--border); }
+  .pet-chip { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer; white-space: nowrap; font-size: 13px; font-weight: 600; }
+  .pet-chip.active { background: rgba(16,185,129,0.18); border-color: var(--accent); color: var(--text); }
+  .pet-chip img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+  .tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { flex: 1; text-align: center; padding: 11px 6px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .alert-card { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); border-radius: 14px; padding: 12px; margin-bottom: 14px; }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-ok { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .b-warn { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .b-bad { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box { background: var(--card2); padding: 9px 10px; border-radius: 10px; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .stat-val { font-size: 14px; font-weight: 700; }
+  .avatar-lg { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; background: var(--card2); display: flex; align-items: center; justify-content: center; font-size: 34px; border: 1px solid var(--border); flex-shrink: 0; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
+  .modal.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; padding: 16px; }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .field input, .field select, .field textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 10px; border-radius: 9px; font-size: 14px; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .img-preview { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 8px; cursor: pointer; border: 1px solid var(--border); }
+  .pill-check { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: var(--card2); border: 1px solid var(--border); cursor: pointer; }
+  .pill-check.done { opacity: 0.6; border-color: var(--accent); }
+  .empty { text-align: center; padding: 30px 14px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 PetPassport <span class="badge b-ok" style="font-size:10px;">FREE</span></h1>
+  <div style="display:flex;gap:5px;align-items:center;">
+    <select id="currencySel" onchange="setCurrency(this.value)" style="background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 5px;font-size:12px;">
+      <option value="₽">₽</option>
+      <option value="RSD">RSD</option>
+      <option value="€">€</option>
+      <option value="$">$</option>
+      <option value="₸">₸</option>
+      <option value="Br">Br</option>
+      <option value="₴">₴</option>
+    </select>
+    <button class="btn btn-sec btn-sm" onclick="openBackupModal()" title="Второй хозяин / Бэкап">👨‍👩‍👧</button>
+    <button class="btn btn-sm" onclick="openPetModal()">+ Питомец</button>
+  </div>
+</header>
+<div class="pet-bar" id="petBar"></div>
+<div class="tabs" id="tabsBar" style="display:none;">
+  <div class="tab active" data-tab="passport" onclick="switchTab('passport')">🪪 Паспорт</div>
+  <div class="tab" data-tab="pills" onclick="switchTab('pills')">💊 Таблетки</div>
+  <div class="tab" data-tab="care" onclick="switchTab('care')">💉 Прививки</div>
+  <div class="tab" data-tab="vet" onclick="switchTab('vet')">🩺 Врачи</div>
+  <div class="tab" data-tab="food" onclick="switchTab('food')">🍖 Еда</div>
+</div>
+<div class="container" id="mainContent"></div>
+
+<div class="modal" id="petModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;" id="petModalTitle">Новый питомец</h3>
+    <input type="hidden" id="editPetId">
+    <div class="field"><label>Фото питомца</label><input type="file" id="petPhoto" accept="image/*" onchange="handlePhoto(this,'petPhotoData')"><input type="hidden" id="petPhotoData"></div>
+    <div class="grid2">
+      <div class="field"><label>Имя / Кличка *</label><input id="petName" placeholder="Мурка / Рекс"></div>
+      <div class="field"><label>Вид / Порода</label><input id="petBreed" placeholder="Кошка, 15 лет / Корги"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Дата рождения</label><input type="date" id="petBirth"></div>
+      <div class="field"><label>Текущий вес (кг)</label><input type="number" step="0.1" id="petWeight" placeholder="4.2"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Пол</label><select id="petSex"><option value="Мальчик">Мальчик</option><option value="Девочка">Девочка</option></select></div>
+      <div class="field"><label>Номер чипа / клейма</label><input id="petChip" placeholder="643094100..."></div>
+    </div>
+    <div class="field"><label>Хронические заболевания и аллергии</label><textarea id="petChronic" rows="2" placeholder="ХПН, гастрит, аллергия на курицу..."></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-sec" onclick="closeModal('petModal')">Отмена</button>
+      <button class="btn" onclick="savePet()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="careModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;">Прививка / Глистогонка</h3>
+    <div class="field"><label>Быстрый шаблон</label>
+      <select onchange="applyCarePreset(this.value)">
+        <option value="">-- Выбрать шаблон --</option>
+        <option value="Комплексная прививка|365">💉 Комплексная прививка (раз в год)</option>
+        <option value="Прививка от бешенства|365">🦠 От бешенства (раз в год)</option>
+        <option value="Обработка от клещей и блох|30">🕷 От клещей и блох (раз в 30 дней)</option>
+        <option value="Глистогонка (ежемесячно)|30">💊 Глистогонка (раз в 30 дней)</option>
+        <option value="Глистогонка (раз в 3 месяца)|90">💊 Глистогонка (раз в 90 дней)</option>
+      </select>
+    </div>
+    <div class="field"><label>Процедура *</label><input id="careTitle" placeholder="Вакцинация / Глистогонка"></div>
+    <div class="field"><label>Чем кололись / какой препарат давали *</label><input id="careDrug" placeholder="Нобивак / Мильбемакс 1 таб / Бравекто"></div>
+    <div class="grid2">
+      <div class="field"><label>Дата проведения *</label><input type="date" id="careDate" onchange="recalcCareNext()"></div>
+      <div class="field"><label>Повторить через (дней)</label><input type="number" id="careDays" value="365" oninput="recalcCareNext()"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Дата уведомления *</label><input type="date" id="careNext"></div>
+      <div class="field"><label>Стоимость (<span class="cur-lbl">₽</span>)</label><input type="number" step="0.01" id="careCost" placeholder="0"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-sec" onclick="closeModal('careModal')">Отмена</button>
+      <button class="btn" onclick="saveCare()">Сохранить</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="pillModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;">💊 Добавить приём таблеток / лекарств</h3>
+    <div class="field"><label>Название препарата и дозировка *</label><input id="pillName" placeholder="Преднизолон 1/4 таб / Гепатовет 2 мл"></div>
+    <div class="grid2">
+      <div class="field"><label>Время приёма</label><select id="pillTime"><option value="🌅 Утро">🌅 Утро</option><option value="☀️ День">☀️ День</option><option value="🌙 Вечер">🌙 Вечер</option><option value="🔄 Утро и Вечер">🔄 Утро и Вечер</option></select></div>
+      <div class="field"><label>Частота</label><select id="pillFreq"><option value="Каждый день">Каждый день</option><option value="Через день">Через день</option><option value="По необходимости">По необходимости</option></select></div>
+    </div>
+    <div class="field"><label>Комментарий (до/после еды, курс)</label><input id="pillNote" placeholder="После еды, курс 14 дней"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-sec" onclick="closeModal('pillModal')">Отмена</button>
+      <button class="btn" onclick="savePill()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="vetModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;">🩺 Визит к врачу / Выписка</h3>
+    <div class="field"><label>Тип записи</label><select id="vetStatus"><option value="done">✅ Уже были (выписка / архив)</option><option value="plan">📅 Запланировать визит</option></select></div>
+    <div class="grid2">
+      <div class="field"><label>Дата *</label><input type="date" id="vetDate"></div>
+      <div class="field"><label>Клиника / Врач</label><input id="vetClinic" placeholder="Айболит, кардиолог"></div>
+    </div>
+    <div class="field"><label>Что проверяли / Диагноз / Цель визита *</label><input id="vetDiag" placeholder="УЗИ брюшной полости / ОАК / Отит"></div>
+    <div class="field"><label>Какие препараты давали и назначения</label><textarea id="vetRx" rows="3" placeholder="Укол антибиотика, капли в уши 2 раза в день..."></textarea></div>
+    <div class="field"><label>Стоимость (<span class="cur-lbl">₽</span>)</label><input type="number" step="0.01" id="vetCost" placeholder="0"></div>
+    <div class="field"><label>Фото выписки, заключения или анализов</label><input type="file" id="vetPhoto" accept="image/*" onchange="handlePhoto(this,'vetPhotoData')"><input type="hidden" id="vetPhotoData"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-sec" onclick="closeModal('vetModal')">Отмена</button>
+      <button class="btn" onclick="saveVet()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="foodModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;">🍖 Добавить корм / Паштет / Аллергию</h3>
+    <div class="grid2">
+      <div class="field"><label>Категория</label><select id="foodType"><option value="Паштет / Влажный">🥫 Паштет / Влажный</option><option value="Сухой корм">🥣 Сухой корм</option><option value="Лакомство">🦴 Лакомство</option><option value="Аллергия / Нельзя">🚫 Аллергия / Нельзя</option></select></div>
+      <div class="field"><label>Реакция питомца</label><select id="foodRate"><option value="😍 Ест с удовольствием">😍 Ест с удовольствием</option><option value="🙂 Ест нормально">🙂 Ест нормально</option><option value="😒 Отказывается есть">😒 Отказывается есть</option><option value="⚠️ Вызывает аллергию">⚠️ Вызывает аллергию</option></select></div>
+    </div>
+    <div class="field"><label>Бренд, вкус и название *</label><input id="foodName" placeholder="Pro Plan Delicate индейка в соусе"></div>
+    <div class="field"><label>Фото пачки / банки (чтобы не забыть в магазине)</label><input type="file" id="foodPhoto" accept="image/*" onchange="handlePhoto(this,'foodPhotoData')"><input type="hidden" id="foodPhotoData"></div>
+    <div class="grid2">
+      <div class="field"><label>Норма в день</label><input id="foodGram" placeholder="1 пауч / 60 г"></div>
+      <div class="field"><label>Цена (<span class="cur-lbl">₽</span>)</label><input type="number" step="0.01" id="foodCost" placeholder="0"></div>
+    </div>
+    <div class="field"><label>Заметки</label><input id="foodNote" placeholder="Ест только тёплым, на курицу чешется..."></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-sec" onclick="closeModal('foodModal')">Отмена</button>
+      <button class="btn" onclick="saveFood()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="backupModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:10px;">👨‍👩‍👧 Доступ для второго хозяина и бэкап</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Чтобы второму члену семьи не заполнять заново всех кошек и собак: отправьте ему файл базы в мессенджер, а он нажмёт «Загрузить базу».</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn" onclick="shareFamilyDB()">📲 Отправить базу второму хозяину</button>
+      <button class="btn btn-sec" onclick="exportDB()">⬇️ Скачать файл базы (.json)</button>
+      <label class="btn btn-sec" style="justify-content:center;cursor:pointer;">⬆️ Загрузить базу от хозяина (.json)<input type="file" accept=".json" style="display:none;" onchange="importDB(this)"></label>
+      <button class="btn btn-sec" onclick="closeModal('backupModal')">Закрыть</button>
+    </div>
+  </div>
+</div>
+<script>
+const DB_KEY = 'pet_passport_db_v3';
+let db = JSON.parse(localStorage.getItem(DB_KEY) || '{"currency":"₽","activePetId":null,"pets":[]}');
+let activeTab = 'passport';
+
+function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); render(); }
+function setCurrency(c) { db.currency = c; saveDB(); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function addDays(dateStr, days) {
+  const d = new Date(dateStr || todayStr());
+  d.setDate(d.getDate() + Number(days || 0));
+  return d.toISOString().slice(0, 10);
+}
+function calcAge(birth) {
+  if (!birth) return 'Не указан';
+  const b = new Date(birth), now = new Date();
+  let months = (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth());
+  if (now.getDate() < b.getDate()) months--;
+  if (months < 0) return '0 мес.';
+  const y = Math.floor(months / 12), m = months % 12;
+  return (y > 0 ? y + ' г. ' : '') + m + ' мес.';
+}
+function daysLeft(nextDate) { return Math.ceil((new Date(nextDate) - new Date(todayStr())) / 86400000); }
+
+function handlePhoto(input, targetId) {
+  const file = input.files && input.files;
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const scale = Math.min(1, 800 / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      document.getElementById(targetId).value = canvas.toDataURL('image/jpeg', 0.72);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function getActivePet() {
+  if (!db.pets.length) return null;
+  let p = db.pets.find(x => x.id === db.activePetId);
+  if (!p) { p = db.pets; db.activePetId = p.id; }
+  p.pills = p.pills || [];
+  return p;
+}
+
+function openPetModal(petId = null) {
+  const pet = petId ? db.pets.find(x => x.id === petId) : null;
+  document.getElementById('petModalTitle').textContent = pet ? 'Редактировать паспорт' : 'Новый питомец';
+  document.getElementById('editPetId').value = pet ? pet.id : '';
+  document.getElementById('petName').value = pet ? pet.name : '';
+  document.getElementById('petBreed').value = pet ? pet.breed : '';
+  document.getElementById('petBirth').value = pet ? pet.birth : '';
+  document.getElementById('petWeight').value = pet ? pet.weight : '';
+  document.getElementById('petSex').value = pet ? pet.sex : 'Мальчик';
+  document.getElementById('petChip').value = pet ? pet.chip : '';
+  document.getElementById('petChronic').value = pet ? (pet.chronic || '') : '';
+  document.getElementById('petPhotoData').value = pet ? (pet.photo || '') : '';
+  openModal('petModal');
+}
+
+function savePet() {
+  const name = document.getElementById('petName').value.trim();
+  if (!name) return alert('Введите имя питомца');
+  const id = document.getElementById('editPetId').value;
+  const w = document.getElementById('petWeight').value;
+  if (id) {
+    const p = db.pets.find(x => x.id === id);
+    Object.assign(p, {
+      name, breed: document.getElementById('petBreed').value.trim(),
+      birth: document.getElementById('petBirth').value, weight: w,
+      sex: document.getElementById('petSex').value, chip: document.getElementById('petChip').value.trim(),
+      chronic: document.getElementById('petChronic').value.trim(), photo: document.getElementById('petPhotoData').value
+    });
+    if (w && (!p.weights.length || p.weights.val !== w)) p.weights.unshift({ date: todayStr(), val: w });
+  } else {
+    const newPet = {
+      id: uid(), name, breed: document.getElementById('petBreed').value.trim(),
+      birth: document.getElementById('petBirth').value, weight: w,
+      sex: document.getElementById('petSex').value, chip: document.getElementById('petChip').value.trim(),
+      chronic: document.getElementById('petChronic').value.trim(), photo: document.getElementById('petPhotoData').value,
+      weights: w ? [{ date: todayStr(), val: w }] : [], care: [], pills: [], foods: [], vets: []
+    };
+    db.pets.push(newPet);
+    db.activePetId = newPet.id;
+  }
+  closeModal('petModal');
+  saveDB();
+}
+
+function deletePet(id) {
+  if (!confirm('Удалить карточку питомца и все его записи?')) return;
+  db.pets = db.pets.filter(x => x.id !== id);
+  db.activePetId = db.pets ? db.pets.id : null;
+  saveDB();
+}
+
+function openCareModal() {
+  document.getElementById('careTitle').value = '';
+  document.getElementById('careDrug').value = '';
+  document.getElementById('careDate').value = todayStr();
+  document.getElementById('careDays').value = 365;
+  document.getElementById('careNext').value = addDays(todayStr(), 365);
+  document.getElementById('careCost').value = '';
+  openModal('careModal');
+}
+function applyCarePreset(val) {
+  if (!val) return;
+  const [title, days] = val.split('|');
+  document.getElementById('careTitle').value = title;
+  document.getElementById('careDays').value = days;
+  recalcCareNext();
+}
+function recalcCareNext() {
+  const d = document.getElementById('careDate').value;
+  const days = document.getElementById('careDays').value;
+  if (d && days) document.getElementById('careNext').value = addDays(d, days);
+}
+function saveCare() {
+  const title = document.getElementById('careTitle').value.trim();
+  const next = document.getElementById('careNext').value;
+  if (!title || !next) return alert('Укажите процедуру и дату уведомления');
+  getActivePet().care.unshift({
+    id: uid(), title, drug: document.getElementById('careDrug').value.trim(),
+    date: document.getElementById('careDate').value || todayStr(),
+    days: Number(document.getElementById('careDays').value || 0), next,
+    cost: Number(document.getElementById('careCost').value || 0)
+  });
+  closeModal('careModal');
+  saveDB();
+}
+function renewCare(petId, cid) {
+  const p = db.pets.find(x => x.id === petId);
+  const item = p && p.care.find(x => x.id === cid);
+  if (!item) return;
+  item.date = todayStr();
+  item.next = addDays(todayStr(), item.days > 0 ? item.days : 365);
+  saveDB();
+}
+function openPillModal() {
+  document.getElementById('pillName').value = '';
+  document.getElementById('pillNote').value = '';
+  openModal('pillModal');
+}
+function savePill() {
+  const name = document.getElementById('pillName').value.trim();
+  if (!name) return alert('Введите название препарата');
+  getActivePet().pills.unshift({
+    id: uid(), name, time: document.getElementById('pillTime').value,
+    freq: document.getElementById('pillFreq').value, note: document.getElementById('pillNote').value.trim(),
+    doneDate: ''
+  });
+  closeModal('pillModal');
+  saveDB();
+}
+function togglePill(petId, pid) {
+  const p = db.pets.find(x => x.id === petId);
+  const item = p && p.pills.find(x => x.id === pid);
+  if (!item) return;
+  item.doneDate = (item.doneDate === todayStr()) ? '' : todayStr();
+  saveDB();
+}
+
+function openVetModal() {
+  document.getElementById('vetStatus').value = 'done';
+  document.getElementById('vetDate').value = todayStr();
+  document.getElementById('vetClinic').value = '';
+  document.getElementById('vetDiag').value = '';
+  document.getElementById('vetRx').value = '';
+  document.getElementById('vetCost').value = '';
+  document.getElementById('vetPhotoData').value = '';
+  openModal('vetModal');
+}
+function saveVet() {
+  const diag = document.getElementById('vetDiag').value.trim();
+  if (!diag) return alert('Укажите цель визита или диагноз');
+  getActivePet().vets.unshift({
+    id: uid(), status: document.getElementById('vetStatus').value,
+    date: document.getElementById('vetDate').value || todayStr(),
+    clinic: document.getElementById('vetClinic').value.trim(), diag,
+    rx: document.getElementById('vetRx').value.trim(), cost: Number(document.getElementById('vetCost').value || 0),
+    photo: document.getElementById('vetPhotoData').value
+  });
+  closeModal('vetModal');
+  saveDB();
+}
+function markVetDone(vid) {
+  const v = getActivePet().vets.find(x => x.id === vid);
+  if (v) { v.status = 'done'; saveDB(); }
+}
+
+function openFoodModal() {
+  document.getElementById('foodName').value = '';
+  document.getElementById('foodGram').value = '';
+  document.getElementById('foodCost').value = '';
+  document.getElementById('foodNote').value = '';
+  document.getElementById('foodPhotoData').value = '';
+  openModal('foodModal');
+}
+function saveFood() {
+  const name = document.getElementById('foodName').value.trim();
+  if (!name) return alert('Введите название корма или паштета');
+  getActivePet().foods.unshift({
+    id: uid(), type: document.getElementById('foodType').value, rate: document.getElementById('foodRate').value,
+    name, gram: document.getElementById('foodGram').value.trim(), cost: Number(document.getElementById('foodCost').value || 0),
+    note: document.getElementById('foodNote').value.trim(), photo: document.getElementById('foodPhotoData').value
+  });
+  closeModal('foodModal');
+  saveDB();
+}
+
+function delItem(arrName, id) {
+  if (!confirm('Удалить эту запись?')) return;
+  const p = getActivePet();
+  p[arrName] = p[arrName].filter(x => x.id !== id);
+  saveDB();
+}
+
+function downloadICS(title, nextDate, petName, daily = false) {
+  const dt = (nextDate || todayStr()).replace(/-/g, '');
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PetPassport//RU',
+    'BEGIN:VEVENT', 'UID:' + uid() + '@petpassport',
+    'DTSTAMP:' + dt + 'T090000Z', 'DTSTART;VALUE=DATE:' + dt,
+    daily ? 'RRULE:FREQ=DAILY;COUNT=30' : '',
+    'SUMMARY:🐾 ' + petName + ': ' + title,
+    'DESCRIPTION:Напоминание из приложения PetPassport',
+    'BEGIN:VALARM', 'TRIGGER:-PT10H', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].filter(Boolean).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = `${petName}_${title}.ics`;
+  a.click();
+}
+
+function shareForVet() {
+  const p = getActivePet();
+  if (!p) return;
+  const lastCare = p.care.slice(0, 5).map(c => `- ${c.title} (${c.drug || '—'}): ${c.date}, след: ${c.next}`).join('\n') || 'Нет записей';
+  const lastVet = p.vets.filter(v => v.status !== 'plan') ? `${p.vets.filter(v => v.status !== 'plan').date} — ${p.vets.filter(v => v.status !== 'plan').diag} (${p.vets.filter(v => v.status !== 'plan').rx || '—'})` : 'Нет записей';
+  const text = [
+    `🐾 СВОДКА ДЛЯ ВЕТЕРИНАРА: ${p.name}`,
+    `Порода / Пол: ${p.breed || '—'} • ${p.sex}`,
+    `Возраст: ${calcAge(p.birth)} | Вес: ${p.weight ? p.weight + ' кг' : '—'} | Чип: ${p.chip || '—'}`,
+    `Хронические болезни / аллергии: ${p.chronic || 'Нет'}`,
+    `\n💉 Прививки и обработки:\n${lastCare}`,
+    `\n🩺 Последний визит:\n${lastVet}`
+  ].join('\n');
+  if (navigator.share) navigator.share({ title: `Медкарта: ${p.name}`, text }).catch(() => {});
+  else { navigator.clipboard.writeText(text); alert('Сводка для врача скопирована в буфер обмена!'); }
+}
+
+function openBackupModal() { openModal('backupModal'); }
+function exportDB() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+  a.download = `PetPassport_Family_${todayStr()}.json`;
+  a.click();
+}
+async function shareFamilyDB() {
+  const file = new File([JSON.stringify(db)], `PetPassport_Family_${todayStr()}.json`, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'База питомцев PetPassport', text: 'Загрузи этот файл в приложении PetPassport' }); return; } catch {}
+  }
+  exportDB();
+  alert('Файл базы скачан! Отправьте его второму хозяину в Telegram/WhatsApp, а он пусть нажмёт «Загрузить базу».');
+}
+function importDB(input) {
+  const file = input.files && input.files;
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && Array.isArray(parsed.pets)) { db = parsed; saveDB(); closeModal('backupModal'); alert('База питомцев успешно загружена!'); }
+    } catch { alert('Неверный формат файла'); }
+  };
+  r.readAsText(file);
+}
+function switchTab(t) {
+  activeTab = t;
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+  render();
+}
+function selectPet(id) { db.activePetId = id; saveDB(); }
+function addWeightPrompt() {
+  const p = getActivePet();
+  const w = prompt('Введите новый вес питомца (в кг):', p.weight || '');
+  if (w !== null && w.trim() !== '') { p.weight = w.trim(); p.weights.unshift({ date: todayStr(), val: w.trim() }); saveDB(); }
+}
+
+function render() {
+  const cur = db.currency || '₽';
+  document.getElementById('currencySel').value = cur;
+  document.querySelectorAll('.cur-lbl').forEach(el => el.textContent = cur);
+  const bar = document.getElementById('petBar'), tabs = document.getElementById('tabsBar'), main = document.getElementById('mainContent');
+
+  if (!db.pets.length) {
+    bar.innerHTML = ''; tabs.style.display = 'none';
+    main.innerHTML = '<div class="empty"><div style="font-size:48px;margin-bottom:10px;">🐶🐱</div><h3 style="color:var(--text);margin-bottom:6px;">Ветпаспорт и трекер питомцев</h3><p style="margin-bottom:16px;">Неограниченно кошек и собак, таблетки, фото паштетов, выписки врачей и синхронизация с семьёй.</p><button class="btn" onclick="openPetModal()">+ Добавить питомца</button></div>';
+    return;
+  }
+
+  const p = getActivePet();
+  tabs.style.display = 'flex';
+  bar.innerHTML = db.pets.map(x => '<div class="pet-chip ' + (x.id === p.id ? 'active' : '') + '" onclick="selectPet(\'' + x.id + '\')">' + (x.photo ? '<img src="' + x.photo + '">' : '🐾') + ' ' + x.name + '</div>').join('');
+
+  let urgent = [];
+  db.pets.forEach(pet => {
+    pet.care.forEach(c => { const dl = daysLeft(c.next); if (dl <= 14) urgent.push({ type: 'care', pet, item: c, dl }); });
+    pet.vets.filter(v => v.status === 'plan').forEach(v => { const dl = daysLeft(v.date); if (dl <= 14) urgent.push({ type: 'vet', pet, item: v, dl }); });
+  });
+  urgent.sort((a, b) => a.dl - b.dl);
+  let attentionHTML = '';
+  if (urgent.length) {
+    attentionHTML = '<div class="alert-card"><div style="font-size:13px;font-weight:700;color:#fcd34d;margin-bottom:8px;">🔔 Требуют внимания • ' + urgent.length + '</div>' +
+      urgent.map(u => '<div style="background:var(--card);border-radius:10px;padding:9px;margin-bottom:6px;border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div><span style="font-size:11px;color:var(--accent);font-weight:700;">' + u.pet.name + '</span> • <b>' + (u.type === 'care' ? u.item.title : 'Визит: ' + u.item.diag) + '</b></div><span class="badge ' + (u.dl < 0 ? 'b-bad' : 'b-warn') + '">' + (u.dl < 0 ? 'Просрочено ' + Math.abs(u.dl) + ' дн.' : 'Через ' + u.dl + ' дн.') + '</span></div></div>').join('') +
+      '</div>';
+  }
+
+  if (activeTab === 'passport') {
+    const totalSpent = [...p.care, ...p.vets, ...p.foods].reduce((s, x) => s + (Number(x.cost) || 0), 0);
+    main.innerHTML = attentionHTML +
+      '<div class="card">' +
+      '<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">' +
+      '<div class="avatar-lg">' + (p.photo ? '<img src="' + p.photo + '" style="width:100%;height:100%;border-radius:17px;object-fit:cover;">' : '🐾') + '</div>' +
+      '<div style="flex:1;"><h2 style="font-size:19px;">' + p.name + '</h2><div style="color:var(--muted);font-size:13px;">' + (p.breed || 'Порода не указана') + ' • ' + p.sex + '</div></div>' +
+      '<button class="btn btn-sec btn-sm" onclick="openPetModal(\'' + p.id + '\')">✏️</button></div>' +
+      '<div class="grid2">' +
+      '<div class="stat-box"><div class="stat-label">Возраст</div><div class="stat-val">' + calcAge(p.birth) + '</div></div>' +
+      '<div class="stat-box"><div class="stat-label">Вес</div><div class="stat-val">' + (p.weight ? p.weight + ' кг' : '—') + '</div></div>' +
+      '<div class="stat-box"><div class="stat-label">Чип / Клеймо</div><div class="stat-val" style="font-size:12px;">' + (p.chip || 'Не указан') + '</div></div>' +
+      '<div class="stat-box"><div class="stat-label">Расходы</div><div class="stat-val">' + totalSpent.toLocaleString() + ' ' + cur + '</div></div></div>' +
+      (p.chronic ? '<div style="margin-top:10px;padding:9px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:10px;font-size:13px;">🏥 <b>Хронические заболевания / аллергии:</b> ' + p.chronic + '</div>' : '') +
+      '<div class="row-actions" style="margin-top:12px;">' +
+      '<button class="btn btn-sm" onclick="shareForVet()">🩺 Для врача</button>' +
+      '<button class="btn btn-sec btn-sm" onclick="addWeightPrompt()">⚖️ Вес</button>' +
+      '<button class="btn btn-danger btn-sm" onclick="deletePet(\'' + p.id + '\')">🗑</button></div></div>' +
+      (p.weights.length ? '<div class="card"><h4 style="margin-bottom:8px;font-size:14px;">📈 История веса</h4>' + p.weights.map(w => '<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px solid var(--border);"><span>' + w.date + '</span><b>' + w.val + ' кг</b></div>').join('') + '</div>' : '');
+  }
+
+  if (activeTab === 'pills') {
+    let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3>💊 Таблетки и лекарства</h3><button class="btn btn-sm" onclick="openPillModal()">+ Добавить</button></div>';
+    if (!p.pills.length) {
+      html += '<div class="empty">Добавьте лекарства и витамины, чтобы каждый день отмечать приём и не путаться, кто уже выпил таблетку!</div>';
+    } else {
+      p.pills.forEach(pl => {
+        const isDone = pl.doneDate === todayStr();
+        const safePill = pl.name.replace(/'/g, '');
+        const safeName = p.name.replace(/'/g, '');
+        html += '<div class="card"><div class="pill-check ' + (isDone ? 'done' : '') + '" onclick="togglePill(\'' + p.id + '\',\'' + pl.id + '\')">' +
+          '<div style="font-size:22px;">' + (isDone ? '✅' : '⬜') + '</div>' +
+          '<div style="flex:1;"><b>' + pl.name + '</b><div style="font-size:12px;color:var(--muted);">' + pl.time + ' • ' + pl.freq + (pl.note ? ' • ' + pl.note : '') + '</div></div></div>' +
+          '<div class="row-actions"><button class="btn btn-sec btn-sm" onclick="downloadICS(\'' + safePill + '\', todayStr(), \'' + safeName + '\', true)">⏰ Будильник на 30 дн.</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="delItem(\'pills\',\'' + pl.id + '\')">🗑</button></div></div>';
+      });
+    }
+    main.innerHTML = html;
+  }
+
+  if (activeTab === 'care') {
+    const sorted = [...p.care].sort((a, b) => a.next.localeCompare(b.next));
+    let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3>💉 Прививки и глистогонка</h3><button class="btn btn-sm" onclick="openCareModal()">+ Добавить</button></div>';
+    if (!sorted.length) {
+      html += '<div class="empty">Записывайте, чем кололись и что давали от глистов/клещей, с напоминаниями!</div>';
+    } else {
+      sorted.forEach(c => {
+        const dl = daysLeft(c.next);
+        const badge = dl < 0 ? '<span class="badge b-bad">Просрочено ' + Math.abs(dl) + ' дн.</span>' : (dl <= 7 ? '<span class="badge b-warn">Через ' + dl + ' дн.</span>' : '<span class="badge b-ok">Через ' + dl + ' дн.</span>');
+        const safeTitle = c.title.replace(/'/g, '');
+        const safeName = p.name.replace(/'/g, '');
+        html += '<div class="card"><div class="card-header"><div><b>' + c.title + '</b><div style="font-size:12px;color:var(--muted);">Дата: ' + c.date + ' • След: <b>' + c.next + '</b></div></div>' + badge + '</div>' +
+          (c.drug ? '<div style="font-size:13px;margin-bottom:4px;">💊 Препарат: <b>' + c.drug + '</b></div>' : '') +
+          (c.cost ? '<div style="font-size:12px;color:var(--muted);">Стоимость: ' + c.cost + ' ' + cur + '</div>' : '') +
+          '<div class="row-actions"><button class="btn btn-sm" onclick="renewCare(\'' + p.id + '\',\'' + c.id + '\')">✅ Сделано (+' + (c.days || 365) + ' дн.)</button>' +
+          '<button class="btn btn-sec btn-sm" onclick="downloadICS(\'' + safeTitle + '\',\'' + c.next + '\',\'' + safeName + '\')">📅 В календарь</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="delItem(\'care\',\'' + c.id + '\')">🗑</button></div></div>';
+      });
+    }
+    main.innerHTML = html;
+  }
+  if (activeTab === 'vet') {
+    const planned = p.vets.filter(v => v.status === 'plan').sort((a, b) => a.date.localeCompare(b.date));
+    const history = p.vets.filter(v => v.status !== 'plan');
+    let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3>🩺 Врачи и выписки</h3><button class="btn btn-sm" onclick="openVetModal()">+ Запись</button></div>';
+    if (planned.length) {
+      html += '<h4 style="font-size:13px;color:#fcd34d;margin-bottom:8px;">📅 Запланированные визиты</h4>';
+      planned.forEach(v => {
+        const safeDiag = v.diag.replace(/'/g, '');
+        const safeName = p.name.replace(/'/g, '');
+        html += '<div class="card" style="border-color:rgba(245,158,11,0.4);">' +
+          '<div class="card-header"><div><b>' + v.diag + '</b><div style="font-size:12px;color:var(--muted);">' + v.date + (v.clinic ? ' • ' + v.clinic : '') + '</div></div><span class="badge b-warn">План</span></div>' +
+          (v.rx ? '<div style="font-size:13px;">' + v.rx + '</div>' : '') +
+          '<div class="row-actions">' +
+          '<button class="btn btn-sm" onclick="markVetDone(\'' + v.id + '\')">✅ Посетили</button>' +
+          '<button class="btn btn-sec btn-sm" onclick="downloadICS(\'Врач: ' + safeDiag + '\',\'' + v.date + '\',\'' + safeName + '\')">📅 В календарь</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="delItem(\'vets\',\'' + v.id + '\')">🗑</button>' +
+          '</div></div>';
+      });
+    }
+    if (!history.length && !planned.length) {
+      html += '<div class="empty">Добавьте предстоящий визит к врачу или фото выписок, анализов и назначений!</div>';
+    } else {
+      history.forEach(v => {
+        html += '<div class="card">' +
+          '<div class="card-header"><div><b>' + v.diag + '</b><div style="font-size:12px;color:var(--muted);">' + v.date + (v.clinic ? ' • ' + v.clinic : '') + '</div></div>' + (v.cost ? '<span class="badge b-ok">' + v.cost + ' ' + cur + '</span>' : '') + '</div>' +
+          (v.rx ? '<div style="font-size:13px;white-space:pre-wrap;margin-top:6px;">💊 ' + v.rx + '</div>' : '') +
+          (v.photo ? '<img src="' + v.photo + '" class="img-preview" onclick="window.open(this.src)">' : '') +
+          '<div class="row-actions"><button class="btn btn-danger btn-sm" onclick="delItem(\'vets\',\'' + v.id + '\')">Удалить</button></div>' +
+          '</div>';
+      });
+    }
+    main.innerHTML = html;
+  }
+
+  if (activeTab === 'food') {
+    let html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3>🍖 Питание, паштеты и аллергии</h3><button class="btn btn-sm" onclick="openFoodModal()">+ Добавить</button></div>';
+    if (!p.foods.length) {
+      html += '<div class="empty">Фотографируйте паштеты и корма, отмечайте что питомец ест, от чего отказывается и на что аллергия!</div>';
+    } else {
+      p.foods.forEach(f => {
+        const isBad = f.rate.includes('аллергию') || f.rate.includes('Отказывается');
+        html += '<div class="card">' +
+          '<div class="card-header"><div><span style="font-size:11px;color:var(--accent);font-weight:700;">' + f.type + '</span><div style="font-size:15px;font-weight:700;">' + f.name + '</div></div><span class="badge ' + (isBad ? 'b-bad' : 'b-ok') + '">' + f.rate + '</span></div>' +
+          '<div style="font-size:13px;color:var(--muted);">' + (f.gram ? 'Норма: ' + f.gram + ' • ' : '') + (f.cost ? 'Цена: ' + f.cost + ' ' + cur : '') + '</div>' +
+          (f.note ? '<div style="font-size:13px;margin-top:6px;">📝 ' + f.note + '</div>' : '') +
+          (f.photo ? '<img src="' + f.photo + '" class="img-preview" onclick="window.open(this.src)">' : '') +
+          '<div class="row-actions"><button class="btn btn-danger btn-sm" onclick="delItem(\'foods\',\'' + f.id + '\')">Удалить</button></div>' +
+          '</div>';
+      });
+    }
+    main.innerHTML = html;
+  }
+}
+
+render();
+</script>
+</body>
+</html>
