@@ -803,8 +803,14 @@ function render() {
 render();
 if (acc) cloudPull(true); if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
 </script>
+<footer style="text-align:center;padding:18px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:24px;">
+  Нашли ошибку или есть идея? Напишите нам:<br>
+  <a href="mailto:=PetPassport%3A%20%D0%BE%D1%82%D0%B7%D1%8B%D0%B2%20%D0%B8%D0%BB%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0" style="color:var(--accent);font-weight:600;text-decoration:none;">✉️ petpassport.support@gmail.com</a>
+  <button onclick="navigator.clipboard.writeText('petpassport.support@gmail.com');alert('Почта скопирована!')" style="background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;margin-left:6px;cursor:pointer;">📋</button>
+</footer>
 </body>
 </html>
+
 
 
 
