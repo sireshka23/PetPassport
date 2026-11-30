@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.sireshka23.twa",
+        "sha256_cert_fingerprints": ["75:BB:38:F5:A2:0A:18:C5:D8:76:4E:12:87:9E:4C:67:24:E7:6B:CF:2A:7C:79:55:B7:52:BE:18:42:AE:6C:B7"]
+      }
+    }]
