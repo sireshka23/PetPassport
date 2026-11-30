@@ -60,7 +60,7 @@
 <header>
   <h1>🐾 PetPassport <span id="syncBadge" class="badge b-ok" style="font-size:10px;cursor:pointer;" onclick="openAccountModal()">☁️ Локально</span></h1>
   <div style="display:flex;gap:5px;align-items:center;">
-    <select id="currencySel" onchange="setCurrency(this.value)" style="background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 5px;font-size:12px;">
+    <select id="langSel" onchange="setLang(this.value)" style="background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 5px;font-size:12px;"><option value="ru">RU</option><option value="sr">SR</option><option value="en">EN</option></select><select id="currencySel" onchange="setCurrency(this.value)" style="background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 5px;font-size:12px;">
       <option value="₽">₽</option>
       <option value="RSD">RSD</option>
       <option value="€">€</option>
@@ -803,13 +803,73 @@ function render() {
 render();
 if (acc) cloudPull(true); if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
 </script>
-<footer style="text-align:center;padding:18px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:24px;">
-  Нашли ошибку или есть идея? Напишите нам:<br>
-  <a href="mailto:=PetPassport%3A%20%D0%BE%D1%82%D0%B7%D1%8B%D0%B2%20%D0%B8%D0%BB%D0%B8%20%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0" style="color:var(--accent);font-weight:600;text-decoration:none;">✉️ petpassport.support@gmail.com</a>
-  <button onclick="navigator.clipboard.writeText('petpassport.support@gmail.com');alert('Почта скопирована!')" style="background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;margin-left:6px;cursor:pointer;">📋</button>
-</footer>
+<footer id="appFooter" style="text-align:center;padding:18px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:24px;"><span id="fbLbl">Нашли ошибку или есть идея? Напишите нам:</span><br><a href="mailto:=PetPassport" style="color:var(--accent);font-weight:600;text-decoration:none;">&#9993; petpassport.support@gmail.com</a> <button onclick="navigator.clipboard.writeText('petpassport.support@gmail.com');alert('OK!')" style="background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;">&#128203;</button></footer><script>
+
+function translateDOM(lang) {
+  if (lang === 'ru' || !DICT[lang]) return;
+  const pairs = DICT[lang];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while (node = walk.nextNode()) {
+    let t = node.nodeValue;
+    for (const [ru, tr] of pairs) {
+      if (t.includes(ru)) t = t.replaceAll(ru, tr);
+    }
+    if (t !== node.nodeValue) node.nodeValue = t;
+  }
+}
+function getLang() { return localStorage.getItem('pet_lang') || 'ru'; }
+function setLang(l) { localStorage.setItem('pet_lang', l); render(); }
+function applyLang() {
+  const lang = getLang();
+  const L = I18N[lang] || I18N.ru;
+  const ls = document.getElementById('langSel'); if (ls) ls.value = lang;
+  const fb = document.getElementById('fbLbl'); if (fb) fb.textContent = L.fb;
+  document.querySelectorAll('header button').forEach(b => {
+    if (b.textContent.includes('👤')) b.textContent = L.acc;
+    if (b.textContent.startsWith('+')) b.textContent = L.addPet;
+  });
+  const map = { passport: L.t_pass, pills: L.t_pills, care: L.t_care, vet: L.t_vet, food: L.t_food };
+  document.querySelectorAll('.tab').forEach(el => { if (map[el.dataset.tab]) el.textContent = map[el.dataset.tab]; });
+  translateDOM(lang);
+}
+const _origRender = render;
+render = function() {
+  _origRender();
+  applyLang();
+  const L = I18N[getLang()] || I18N.ru;
+  document.querySelectorAll('.stat-label').forEach((el, i) => {
+    const arr = [L.age, L.weight, L.chip, L.spent];
+    if (arr[i]) el.textContent = arr[i];
+  });
+  document.querySelectorAll('.row-actions button').forEach(b => {
+    if (b.getAttribute('onclick') === 'shareForVet()') b.textContent = L.forVet;
+    if (b.getAttribute('onclick') === 'addWeightPrompt()') b.textContent = L.addW;
+  });
+};
+shareForVet = function() {
+  const p = getActivePet(); if (!p) return;
+  const L = I18N[getLang()] || I18N.ru;
+  const lastCare = (p.care || []).slice(0, 5).map(c => '- ' + c.title + ' (' + (c.drug || '—') + '): ' + c.date + ' -> ' + c.next).join('\n') || L.none;
+  const doneVets = (p.vets || []).filter(v => v.status !== 'plan');
+  const lastVet = doneVets.length ? (doneVets.date + ' — ' + doneVets.diag + ' (' + (doneVets.rx || '—') + ')') : L.none;
+  const text = [
+    L.sumTitle + p.name,
+    L.sumBreed + (p.breed || '—') + ' • ' + p.sex,
+    L.sumNeut + (p.neuter || '—'),
+    L.sumAge + calcAge(p.birth) + ' | ' + L.sumW + (p.weight ? p.weight + ' kg' : '—') + ' | ' + L.sumChip + (p.chip || '—'),
+    L.sumChron + (p.chronic || '—'),
+    L.sumCare + lastCare,
+    L.sumVet + lastVet
+  ].join('\n');
+  document.getElementById('vetSummaryText').value = text;
+  openModal('vetSummaryModal');
+};
+render();
+</script>
 </body>
 </html>
+
 
 
 
