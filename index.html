@@ -867,8 +867,145 @@ shareForVet = function() {
 };
 render();
 </script>
+<script>
+const I18N = {
+  ru: {
+    acc:'👤 Аккаунт', addPet:'+ Питомец', t_pass:'🪪 Паспорт', t_pills:'💊 Таблетки', t_care:'💉 Прививки', t_vet:'🩺 Врачи', t_food:'🍖 Еда',
+    age:'Возраст', weight:'Вес', chip:'Чип / Клеймо', spent:'Расходы', forVet:'🩺 Для врача', addW:'⚖️ Вес',
+    sumTitle:'🐾 СВОДКА ДЛЯ ВЕТЕРИНАРА: ', sumBreed:'Порода / Пол: ', sumNeut:'Кастрация / Стерилизация: ',
+    sumAge:'Возраст: ', sumW:'Вес: ', sumChip:'Чип: ', sumChron:'Хронические болезни / аллергии: ',
+    sumCare:'\n💉 Прививки и обработки:\n', sumVet:'\n🩺 Последний визит:\n', none:'Нет записей',
+    fb:'Нашли ошибку или есть идея? Напишите нам:'
+  },
+  sr: {
+    acc:'👤 Nalog', addPet:'+ Ljubimac', t_pass:'🪪 Pasoš', t_pills:'💊 Lekovi', t_care:'💉 Vakcine', t_vet:'🩺 Veterinari', t_food:'🍖 Hrana',
+    age:'Starost', weight:'Težina', chip:'Čip / Tetovaža', spent:'Troškovi', forVet:'🩺 Za veterinara', addW:'⚖️ Težina',
+    sumTitle:'🐾 SAŽETAK ZA VETERINARA: ', sumBreed:'Rasa / Pol: ', sumNeut:'Kastracija / Sterilizacija: ',
+    sumAge:'Starost: ', sumW:'Težina: ', sumChip:'Čip: ', sumChron:'Hronične bolesti / alergije: ',
+    sumCare:'\n💉 Vakcine i zaštita od parazita:\n', sumVet:'\n🩺 Poslednja poseta:\n', none:'Nema unosa',
+    fb:'Pronašli ste grešku ili imate ideju? Pišite nam:'
+  },
+  en: {
+    acc:'👤 Account', addPet:'+ Pet', t_pass:'🪪 Passport', t_pills:'💊 Meds', t_care:'💉 Vaccines', t_vet:'🩺 Vets', t_food:'🍖 Food',
+    age:'Age', weight:'Weight', chip:'Microchip', spent:'Expenses', forVet:'🩺 For Vet', addW:'⚖️ Weight',
+    sumTitle:'🐾 VETERINARY SUMMARY: ', sumBreed:'Breed / Sex: ', sumNeut:'Neutered / Spayed: ',
+    sumAge:'Age: ', sumW:'Weight: ', sumChip:'Chip: ', sumChron:'Chronic conditions / allergies: ',
+    sumCare:'\n💉 Vaccines & Parasite Control:\n', sumVet:'\n🩺 Last Vet Visit:\n', none:'No records',
+    fb:'Found a bug or have an idea? Contact us:'
+  }
+};
+const DICT = {
+  sr: [
+    ['☁️ Локально','☁️ Lokalno'],['⚠️ Офлайн','⚠️ Oflajn'],['☁️ Синхр...','☁️ Sinhr...'],
+    ['Ветпаспорт и трекер питомцев','Digitalni pasoš i dnevnik ljubimca'],
+    ['Неограниченно кошек и собак, облачный аккаунт для всей семьи, таблетки, фото паштетов и выписки врачей.','Neograničen broj pasa i mačaka, cloud nalog za celu porodicu, lekovi, hrana i nalazi veterinara.'],
+    ['+ Добавить питомца','+ Dodaj ljubimca'],['☁️ Войти в аккаунт','+ Prijavi se'],
+    ['💊 Таблетки и лекарства','💊 Lekovi i terapija'],['💉 Прививки и глистогонка','💉 Vakcine i paraziti'],
+    ['🩺 Врачи и выписки','🩺 Veterinari i nalazi'],['🍖 Питание, паштеты и аллергии','🍖 Ishrana, paštete i alergije'],
+    ['+ Добавить','+ Dodaj'],['+ Запись','+ Novi unos'],['📈 История веса','📈 Istorija težine'],
+    ['Новый питомец','Novi ljubimac'],['Редактировать паспорт','Izmeni pasoš'],
+    ['Фото питомца','Slika ljubimca'],['Имя / Кличка *','Ime ljubimca *'],['Вид / Порода','Vrsta / Rasa'],
+    ['Дата рождения','Datum rođenja'],['Текущий вес (кг)','Trenutna težina (kg)'],['Пол','Pol'],
+    ['Кастрация / Стерилизация','Kastracija / Sterilizacija'],['Номер чипа / клейма','Broj mikročipa'],
+    ['Хронические заболевания и аллергии','Hronične bolesti i alergije'],
+    ['Отмена','Otkaži'],['Сохранить','Sačuvaj'],['Добавить','Dodaj'],['Закрыть','Zatvori'],['Удалить','Obriši'],
+    ['☁️ Облачный аккаунт и семья','☁️ Cloud nalog i porodica'],
+    ['Логин семьи (латиница)','Porodično korisničko ime'],['PIN-код (4+ цифры)','PIN kod (4+ cifre)'],
+    ['☁️ Сохранить в облако','☁️ Sačuvaj u cloud'],['⬇️ Загрузить из облака','⬇️ Učitaj iz clouda'],
+    ['🩺 Сводка для ветеринара','🩺 Sažetak za veterinara'],['📲 Поделиться','📲 Podeli'],['📋 Скопировать','📋 Kopiraj'],
+    ['Порода не указана','Rasa nije navedena'],['Не указано','Nije navedeno'],['Не указан','Nije unet'],
+    ['Мальчик','Mužjak'],['Девочка','Ženka'],['Кастрирован(а) / Стерилизована','Kastriran / Sterilisana'],['Не кастрирован(а)','Nije kastriran(a)']
+  ],
+  en: [
+    ['☁️ Локально','☁️ Local'],['⚠️ Офлайн','⚠️ Offline'],['☁️ Синхр...','☁️ Syncing...'],
+    ['Ветпаспорт и трекер питомцев','Digital Pet Passport & Health Tracker'],
+    ['Неограниченно кошек и собак, облачный аккаунт для всей семьи, таблетки, фото паштетов и выписки врачей.','Unlimited dogs & cats, family cloud sync, medication tracker, food log and vet records.'],
+    ['+ Добавить питомца','+ Add Pet'],['☁️ Войти в аккаунт','+ Sign In'],
+    ['💊 Таблетки и лекарства','💊 Medications & Pills'],['💉 Прививки и глистогонка','💉 Vaccines & Deworming'],
+    ['🩺 Врачи и выписки','🩺 Vet Visits & Records'],['🍖 Питание, паштеты и аллергии','🍖 Food, Wet Food & Allergies'],
+    ['+ Добавить','+ Add'],['+ Запись','+ Add Record'],['📈 История веса','📈 Weight History'],
+    ['Новый питомец','New Pet'],['Редактировать паспорт','Edit Passport'],
+    ['Фото питомца','Pet Photo'],['Имя / Кличка *','Pet Name *'],['Вид / Порода','Species / Breed'],
+    ['Дата рождения','Date of Birth'],['Текущий вес (кг)','Current Weight (kg)'],['Пол','Sex'],
+    ['Кастрация / Стерилизация','Neutered / Spayed'],['Номер чипа / клейма','Microchip Number'],
+    ['Хронические заболевания и аллергии','Chronic conditions & allergies'],
+    ['Отмена','Cancel'],['Сохранить','Save'],['Добавить','Add'],['Закрыть','Close'],['Удалить','Delete'],
+    ['☁️ Облачный аккаунт и семья','☁️ Family Cloud Account'],
+    ['Логин семьи (латиница)','Family Username'],['PIN-код (4+ цифры)','PIN Code (4+ digits)'],
+    ['☁️ Сохранить в облако','☁️ Save to Cloud'],['⬇️ Загрузить из облака','⬇️ Load from Cloud'],
+    ['🩺 Сводка для ветеринара','🩺 Veterinary Summary'],['📲 Поделиться','📲 Share'],['📋 Скопировать','📋 Copy'],
+    ['Порода не указана','Breed not specified'],['Не указано','Not specified'],['Не указан','Not set'],
+    ['Мальчик','Male'],['Девочка','Female'],['Кастрирован(а) / Стерилизована','Neutered / Spayed'],['Не кастрирован(а)','Intact']
+  ]
+};
+function translateDOM(lang) {
+  if (lang === 'ru' || !DICT[lang]) return;
+  const pairs = DICT[lang];
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while (node = walk.nextNode()) {
+    let t = node.nodeValue;
+    for (const [ru, tr] of pairs) {
+      if (t.includes(ru)) t = t.replaceAll(ru, tr);
+    }
+    if (t !== node.nodeValue) node.nodeValue = t;
+  }
+}
+function getLang() { return localStorage.getItem('pet_lang') || 'ru'; }
+function setLang(l) { localStorage.setItem('pet_lang', l); render(); }
+function applyLang() {
+  const lang = getLang();
+  const L = I18N[lang] || I18N.ru;
+  const ls = document.getElementById('langSel'); if (ls) ls.value = lang;
+  const fb = document.getElementById('fbLbl'); if (fb) fb.textContent = L.fb;
+  document.querySelectorAll('header button').forEach(b => {
+    if (b.textContent.includes('👤')) b.textContent = L.acc;
+    if (b.textContent.startsWith('+')) b.textContent = L.addPet;
+  });
+  const map = { passport: L.t_pass, pills: L.t_pills, care: L.t_care, vet: L.t_vet, food: L.t_food };
+  document.querySelectorAll('.tab').forEach(el => { if (map[el.dataset.tab]) el.textContent = map[el.dataset.tab]; });
+  translateDOM(lang);
+}
+const _origRender = render;
+render = function() {
+  _origRender();
+  applyLang();
+  const L = I18N[getLang()] || I18N.ru;
+  document.querySelectorAll('.stat-label').forEach((el, i) => {
+    const arr = [L.age, L.weight, L.chip, L.spent];
+    if (arr[i]) el.textContent = arr[i];
+  });
+  document.querySelectorAll('.row-actions button').forEach(b => {
+    if (b.getAttribute('onclick') === 'shareForVet()') b.textContent = L.forVet;
+    if (b.getAttribute('onclick') === 'addWeightPrompt()') b.textContent = L.addW;
+  });
+};
+shareForVet = function() {
+  const p = getActivePet(); if (!p) return;
+  const L = I18N[getLang()] || I18N.ru;
+  const nl = String.fromCharCode(10);
+  const lastCare = (p.care || []).slice(0, 5).map(c => '- ' + c.title + ' (' + (c.drug || '—') + '): ' + c.date + ' -> ' + c.next).join(nl) || L.none;
+  const doneVets = (p.vets || []).filter(v => v.status !== 'plan');
+  const lastVet = doneVets.length ? (doneVets[0].date + ' — ' + doneVets[0].diag + ' (' + (doneVets[0].rx || '—') + ')') : L.none;
+  const text = [
+    L.sumTitle + p.name,
+    L.sumBreed + (p.breed || '—') + ' • ' + p.sex,
+    L.sumNeut + (p.neuter || '—'),
+    L.sumAge + calcAge(p.birth) + ' | ' + L.sumW + (p.weight ? p.weight + ' kg' : '—') + ' | ' + L.sumChip + (p.chip || '—'),
+    L.sumChron + (p.chronic || '—'),
+    L.sumCare.replace(/\\n/g, nl) + lastCare,
+    L.sumVet.replace(/\\n/g, nl) + lastVet
+  ].join(nl);
+  document.getElementById('vetSummaryText').value = text;
+  openModal('vetSummaryModal');
+};
+render();
+</script>
 </body>
 </html>
+
+
+
 
 
 
