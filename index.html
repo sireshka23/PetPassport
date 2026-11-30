@@ -885,15 +885,18 @@ window.runTranslate = function() {
   var n;
   while (n = walk.nextNode()) {
     var s = n.nodeValue;
-    for (var i = 0; i < dict.length; i++) {
-      if (s.indexOf(dict[i]) !== -1) s = s.split(dict[i]).join(dict[i]);
+    for (var pair of dict) {
+      var k = pair.at(0), v = pair.at(1);
+      if (s.indexOf(k) !== -1) s = s.split(k).join(v);
     }
     if (s !== n.nodeValue) n.nodeValue = s;
   }
-  document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(function(el) {
+  document.querySelectorAll('input, textarea').forEach(function(el) {
     var p = el.getAttribute('placeholder');
-    for (var i = 0; i < dict.length; i++) {
-      if (p.indexOf(dict[i]) !== -1) p = p.split(dict[i]).join(dict[i]);
+    if (!p) return;
+    for (var pair of dict) {
+      var k = pair.at(0), v = pair.at(1);
+      if (p.indexOf(k) !== -1) p = p.split(k).join(v);
     }
     el.setAttribute('placeholder', p);
   });
