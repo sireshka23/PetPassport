@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -801,10 +801,12 @@ function render() {
 }
 
 render();
-if (acc) cloudPull(true);
+if (acc) cloudPull(true); if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
 </script>
 </body>
 </html>
+
+
 
 
 
